@@ -1,0 +1,35 @@
+# OpenTelemetry Collector (contrib distribution): OTLP in, metrics to Prometheus via remote
+# write, traces to a JSON file. Endpoints come from the environment so tests can pick ports.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: ${env:AOM_OTLP_ENDPOINT}
+
+processors:
+  batch:
+    timeout: 1s
+
+exporters:
+  prometheusremotewrite:
+    endpoint: ${env:AOM_PROM_WRITE_URL}
+    # service.name and deployment.environment.name become labels on every series, so the
+    # alert rules can group by deployment.
+    resource_to_telemetry_conversion:
+      enabled: true
+  file/traces:
+    path: ${env:AOM_TRACE_FILE}
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheusremotewrite]
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [file/traces]

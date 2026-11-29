@@ -1,0 +1,5 @@
+# Prometheus for the production profile. Start with --web.enable-remote-write-receiver.
+global:
+  evaluation_interval: 30s
+rule_files:
+  - rules/agent-alerts.yml

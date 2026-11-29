@@ -1,0 +1,296 @@
+{
+ "cases_per_run": 960,
+ "failed_alert_polls": 0,
+ "false_alarms": [],
+ "fault_free_production_hours": 320.0,
+ "max_emission_lag_replay_s": 0.182,
+ "onset_case": 480,
+ "scale": 60,
+ "scenarios": {
+  "baseline": {
+   "description": "no fault",
+   "runs": 8,
+   "synthetic": false
+  },
+  "behavior_shift": {
+   "alerts": {
+    "AgentAutoReleaseShareLow": {
+     "delay_production_min": {
+      "max": 88.1,
+      "median": 60.05,
+      "min": 44.2
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    },
+    "AgentSlow": {
+     "delay_production_min": {
+      "max": 171.3,
+      "median": 103.4,
+      "min": 44.2
+     },
+     "expected": false,
+     "fired_in": "5/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 177,
+    "median": 120.5,
+    "min": 89
+   },
+   "description": "recorded Haiku runs reported under the Sonnet model name, as a proxy for a prompt or provider change behind an unchanged name",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 88.1,
+    "median": 60.05,
+    "min": 44.2
+   },
+   "runs": 8,
+   "synthetic": true,
+   "wrong_releases_before_detection": 0
+  },
+  "erp_outage": {
+   "alerts": {
+    "AgentAutoReleaseShareLow": {
+     "delay_production_min": {
+      "max": 49.9,
+      "median": 44.15,
+      "min": 38.3
+     },
+     "expected": false,
+     "fired_in": "8/8"
+    },
+    "AgentCaseErrorsHigh": {
+     "delay_production_min": {
+      "max": 9.0,
+      "median": 7.6,
+      "min": 7.3
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    },
+    "AgentToolErrorsHigh": {
+     "delay_production_min": {
+      "max": 14.9,
+      "median": 12.3,
+      "min": 7.9
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 19,
+    "median": 15.5,
+    "min": 15
+   },
+   "description": "create_sales_order fails with HTTP 503",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 9.0,
+    "median": 7.6,
+    "min": 7.3
+   },
+   "runs": 8,
+   "synthetic": true,
+   "wrong_releases_before_detection": 0
+  },
+  "erp_slow": {
+   "alerts": {
+    "AgentSlow": {
+     "delay_production_min": {
+      "max": 14.4,
+      "median": 14.4,
+      "min": 14.4
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 29,
+    "median": 29.0,
+    "min": 29
+   },
+   "description": "every run takes 25 s longer (slow ERP)",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 14.4,
+    "median": 14.4,
+    "min": 14.4
+   },
+   "runs": 8,
+   "synthetic": true,
+   "wrong_releases_before_detection": 0
+  },
+  "model_haiku": {
+   "alerts": {
+    "AgentAutoReleaseShareLow": {
+     "delay_production_min": {
+      "max": 93.8,
+      "median": 60.05,
+      "min": 43.0
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    },
+    "AgentModelChanged": {
+     "delay_production_min": {
+      "max": 3.0,
+      "median": 3.0,
+      "min": 1.9
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    },
+    "AgentSlow": {
+     "delay_production_min": {
+      "max": 230.2,
+      "median": 136.85000000000002,
+      "min": 52.2
+     },
+     "expected": false,
+     "fired_in": "6/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 6,
+    "median": 6.0,
+    "min": 4
+   },
+   "description": "deployment switched to Haiku (recorded Haiku runs)",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 3.0,
+    "median": 3.0,
+    "min": 1.9
+   },
+   "runs": 8,
+   "synthetic": false,
+   "wrong_releases_before_detection": 0
+  },
+  "model_opus": {
+   "alerts": {
+    "AgentCostPerCaseHigh": {
+     "delay_production_min": {
+      "max": 60.1,
+      "median": 49.099999999999994,
+      "min": 45.3
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    },
+    "AgentModelChanged": {
+     "delay_production_min": {
+      "max": 3.0,
+      "median": 3.0,
+      "min": 1.9
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 6,
+    "median": 6.0,
+    "min": 4
+   },
+   "description": "deployment switched to Opus (recorded Opus runs)",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 3.0,
+    "median": 3.0,
+    "min": 1.9
+   },
+   "runs": 8,
+   "synthetic": false,
+   "wrong_releases_before_detection": 0
+  },
+  "silent_wrong": {
+   "alerts": {
+    "AgentReviewMismatch": {
+     "delay_production_min": {
+      "max": 175.4,
+      "median": 30.75,
+      "min": 1.9
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 351,
+    "median": 62.0,
+    "min": 4
+   },
+   "description": "30% of auto-released orders are wrong but pass the gate",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 175.4,
+    "median": 30.75,
+    "min": 1.9
+   },
+   "runs": 8,
+   "synthetic": true,
+   "wrong_releases_before_detection": 78
+  },
+  "silent_wrong_review30": {
+   "alerts": {
+    "AgentReviewMismatch": {
+     "delay_production_min": {
+      "max": 83.3,
+      "median": 14.350000000000001,
+      "min": 1.9
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 167,
+    "median": 29.0,
+    "min": 4
+   },
+   "description": "as silent_wrong, but humans review 30 % of auto-released cases instead of 10 %",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 83.3,
+    "median": 14.350000000000001,
+    "min": 1.9
+   },
+   "runs": 8,
+   "synthetic": true,
+   "wrong_releases_before_detection": 28
+  },
+  "stall": {
+   "alerts": {
+    "AgentStalled": {
+     "delay_production_min": {
+      "max": 20.2,
+      "median": 19.65,
+      "min": 19.1
+     },
+     "expected": true,
+     "fired_in": "8/8"
+    }
+   },
+   "cases_before_detection": {
+    "max": 41,
+    "median": 40.0,
+    "min": 39
+   },
+   "description": "agent stops processing cases",
+   "detected": "8/8",
+   "first_alert_delay_production_min": {
+    "max": 20.2,
+    "median": 19.65,
+    "min": 19.1
+   },
+   "runs": 8,
+   "synthetic": true,
+   "wrong_releases_before_detection": 0
+  }
+ },
+ "seeds": 8,
+ "tick_replay_s": 0.5
+}

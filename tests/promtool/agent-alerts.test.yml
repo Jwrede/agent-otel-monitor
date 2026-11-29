@@ -1,0 +1,106 @@
+# Unit tests for deploy/rules/agent-alerts.yml (production profile), run with
+#   promtool test rules tests/promtool/agent-alerts.test.yml
+# One sample every 30 s = one case every 30 s (120 cases per hour).
+rule_files:
+  - ../../deploy/rules/agent-alerts.yml
+evaluation_interval: 30s
+
+tests:
+  # Normal Sonnet traffic: one case in four auto-released, cost 0.014 USD per case, 3 % tool
+  # errors, runs of 6 s. Nothing may fire.
+  - interval: 30s
+    input_series:
+      - series: 'agent_cases_total{service_name="a",deployment_environment_name="prod",gen_ai_response_model="claude-sonnet-5-5",agent_route="auto_release"}'
+        values: '0+0.25x480'
+      - series: 'agent_cases_total{service_name="a",deployment_environment_name="prod",gen_ai_response_model="claude-sonnet-5-5",agent_route="human_review"}'
+        values: '0+0.75x480'
+      - series: 'agent_cost_USD_total{service_name="a",deployment_environment_name="prod"}'
+        values: '0+0.014x480'
+      - series: 'agent_tool_calls_total{service_name="a",deployment_environment_name="prod",agent_tool_outcome="ok"}'
+        values: '0+2.91x480'
+      - series: 'agent_tool_calls_total{service_name="a",deployment_environment_name="prod",agent_tool_outcome="error"}'
+        values: '0+0.09x480'
+      - series: 'gen_ai_client_operation_duration_seconds_bucket{service_name="a",deployment_environment_name="prod",gen_ai_operation_name="invoke_agent",le="10.24"}'
+        values: '0+1x480'
+      - series: 'gen_ai_client_operation_duration_seconds_bucket{service_name="a",deployment_environment_name="prod",gen_ai_operation_name="invoke_agent",le="+Inf"}'
+        values: '0+1x480'
+    alert_rule_test:
+      - {eval_time: 3h, alertname: AgentModelChanged, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentAutoReleaseShareLow, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentCostPerCaseHigh, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentToolErrorsHigh, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentCaseErrorsHigh, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentSlow, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentReviewMismatch, exp_alerts: []}
+      - {eval_time: 3h, alertname: AgentStalled, exp_alerts: []}
+
+  # The deployment answers with Haiku: the model alert fires on the first cases.
+  - interval: 30s
+    input_series:
+      - series: 'agent_cases_total{service_name="a",deployment_environment_name="prod",gen_ai_response_model="claude-haiku-5-5",agent_route="human_review"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: AgentModelChanged
+        exp_alerts:
+          - exp_labels: {severity: warning, service_name: a, deployment_environment_name: prod, gen_ai_response_model: claude-haiku-5-5}
+            exp_annotations:
+              summary: "Agent answers come from claude-haiku-5-5, expected claude-sonnet-5-5"
+
+  # Nothing auto-released for an hour: fires after the 10 minute hold, not before.
+  - interval: 30s
+    input_series:
+      - series: 'agent_cases_total{service_name="a",deployment_environment_name="prod",gen_ai_response_model="claude-sonnet-5-5",agent_route="human_review"}'
+        values: '0+1x240'
+    alert_rule_test:
+      - {eval_time: 5m, alertname: AgentAutoReleaseShareLow, exp_alerts: []}
+      - eval_time: 30m
+        alertname: AgentAutoReleaseShareLow
+        exp_alerts:
+          - exp_labels: {severity: warning, service_name: a, deployment_environment_name: prod}
+            exp_annotations:
+              summary: "Share of cases released without a human fell to 0% (human review queue grows)"
+
+  # One tool call in four fails.
+  - interval: 30s
+    input_series:
+      - series: 'agent_cases_total{service_name="a",deployment_environment_name="prod",gen_ai_response_model="claude-sonnet-5-5",agent_route="human_review"}'
+        values: '0+1x120'
+      - series: 'agent_tool_calls_total{service_name="a",deployment_environment_name="prod",agent_tool_outcome="ok"}'
+        values: '0+3x120'
+      - series: 'agent_tool_calls_total{service_name="a",deployment_environment_name="prod",agent_tool_outcome="error"}'
+        values: '0+1x120'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: AgentToolErrorsHigh
+        exp_alerts:
+          - exp_labels: {severity: critical, service_name: a, deployment_environment_name: prod}
+            exp_annotations:
+              summary: "25% of tool calls fail"
+
+  # Traffic stops after one hour.
+  - interval: 30s
+    input_series:
+      - series: 'agent_cases_total{service_name="a",deployment_environment_name="prod",gen_ai_response_model="claude-sonnet-5-5",agent_route="human_review"}'
+        values: '0+1x120 120x60'
+    alert_rule_test:
+      - {eval_time: 70m, alertname: AgentStalled, exp_alerts: []}
+      - eval_time: 85m
+        alertname: AgentStalled
+        exp_alerts:
+          - exp_labels: {severity: critical, service_name: a, deployment_environment_name: prod}
+            exp_annotations:
+              summary: "No finished case for 15 minutes after normal traffic"
+
+  # One sampled review finds a wrong auto-released order.
+  - interval: 30s
+    input_series:
+      - series: 'agent_reviews_total{service_name="a",deployment_environment_name="prod",agent_review_result="mismatch"}'
+        values: '0 0 0 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: AgentReviewMismatch
+        exp_alerts:
+          - exp_labels: {severity: critical, service_name: a, deployment_environment_name: prod}
+            exp_annotations:
+              summary: "A human review found a wrong auto-released case"
